@@ -29,7 +29,7 @@ Format: **butir** — alasan — dampak.
 18. **`users/{uid}` hanya bisa dibaca pemiliknya**; nama pada log memakai field denormalisasi `*_by_name` — tidak perlu membaca profil orang lain.
 19. **Viewer tidak pernah meng-query `decision_logs`** (rules menolaknya); kolom keputusan disembunyikan.
 20. **Sesi 24 jam dihitung sejak login berhasil** (cap waktu di `shared_preferences`), diperiksa saat aplikasi dibuka dan kembali ke foreground.
-21. **Panel "Demo prototipe · masuk sebagai" di Login hanya tampil pada build emulator** (`SHOW_DEMO_LOGIN`, default = `USE_EMULATOR`) — memakai password demo yang dibuat seed; tidak muncul di build produksi.
+21. **Login selalu memakai Firebase Cloud.** Tidak ada emulator atau akun demo yang dikonfigurasi di aplikasi; akun dibuat oleh administrator di Firebase Authentication.
 22. **Tap notifikasi** = tandai dibaca + buka layar terkait (Prediksi untuk deviasi/data; Evaluasi untuk model/batch bila role punya akses).
 23. **Sakelar "Notifikasi di perangkat" di Profil** hanya preferensi lokal (tidak ada push notification pada rilis ini).
 

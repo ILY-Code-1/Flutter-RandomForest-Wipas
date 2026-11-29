@@ -6,10 +6,10 @@
 | Unit | `test/unit/` | `flutter test test/unit` | Flutter |
 | Widget | `test/widget/` | `flutter test test/widget` | Flutter |
 | Golden 360×800 | `test/golden/` | `flutter test test/golden` (perbarui: `--update-goldens`) | Flutter |
-| Security rules | `firebase/rules-tests/` | `cd firebase/rules-tests && npm install && npm run test:emulator` | Node, Java, firebase-tools (unduh emulator) |
-| Integration | `integration_test/` | `flutter test integration_test` | Emulator/perangkat Android + Firebase Emulator + seed |
+| Security rules | `firebase/rules-tests/` | Opsional: `cd firebase/rules-tests && npm install && npm run test:emulator` | Node, Java, firebase-tools, Firebase Emulator Suite |
+| Cloud smoke test | `integration_test/` | Lihat perintah di bawah | HP Android terhubung, internet, akun Cloud khusus |
 
-Semua test Dart memakai `FakeFirebaseFirestore` + `MockFirebaseAuth` yang diisi dari **seed yang sama** dengan emulator (`firebase/seed/seed_data.dart`), dengan "sekarang" dipatok ke Kam, 8 Okt 2026 20:00 WIB (`test/support/harness.dart`). Tidak ada akses jaringan.
+Unit, widget, dan golden test memakai `FakeFirebaseFirestore` + `MockFirebaseAuth` dari data deterministik di `test/support/harness.dart`; test tersebut tidak menghubungi Firebase Cloud. Smoke test integrasi adalah pengecualian: ia sign-in ke Firebase Cloud dengan akun yang Anda berikan dan hanya membaca data setelah login.
 
 ## Cakupan
 **Unit** (`domain_test`, `format_and_models_test`, `seed_data_test`)
@@ -34,7 +34,10 @@ Semua test Dart memakai `FakeFirebaseFirestore` + `MockFirebaseAuth` yang diisi 
 
 **Integration**: login Manajer → Tinjau & Setujui → dialog → status Disetujui → dokumen `decision_logs` ada.
 
-## Menjalankan rules test
+## Security rules test (opsional)
+
+Suite rules yang ada menggunakan Firebase Emulator Suite. Ini terpisah dari aplikasi dan tidak diperlukan untuk `flutter run` atau tes manual di HP.
+
 ```bash
 npm install -g firebase-tools          # sekali
 cd firebase/rules-tests
@@ -42,10 +45,11 @@ npm install
 npm run test:emulator                  # = firebase emulators:exec --only firestore ... "npm test"
 ```
 
-## Menjalankan integration test
+## Menjalankan Cloud smoke test di HP
+
+Gunakan akun khusus pengujian dan jangan masukkan password ke source code atau commit. Tes ini hanya sign-in dan membaca halaman; tes manual melalui `flutter run` tetap pilihan utama.
+
 ```bash
-firebase emulators:start --only auth,firestore --project demo-wipas
-dart run firebase/seed/seed.dart
-flutter emulators --launch <nama_avd>   # atau colok HP (EMULATOR_HOST=<IP LAN>)
-flutter test integration_test
+flutter devices
+flutter test -d <device-id> integration_test/firebase_cloud_smoke_test.dart --dart-define=WIPAS_TEST_EMAIL=<email> --dart-define=WIPAS_TEST_PASSWORD=<password>
 ```

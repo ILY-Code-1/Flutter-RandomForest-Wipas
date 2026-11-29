@@ -1,72 +1,58 @@
-# Setup Firebase
+# Setup Firebase Cloud
 
-Dua bagian: **A. Emulator lokal** (dipakai pengembangan & pengujian, tanpa akun Google) dan **B. Project nyata (Spark)** — dijalankan sendiri oleh pemilik proyek, tidak oleh Claude Code.
+Aplikasi ini terhubung langsung ke Firebase Cloud. Jalankan `flutter run` pada HP yang tersambung melalui USB atau Wi-Fi; Firebase Emulator tidak diperlukan.
 
-## A. Firebase Emulator (project `demo-wipas`)
+## Prasyarat Firebase
 
-Prasyarat: Node.js 18+ (terpasang: 22), Java 11+ (terpasang: 17/22), Flutter 3.41+.
+Pastikan proyek Cloud Firebase sudah memiliki:
 
-1. Pasang Firebase CLI (sekali):
-   ```bash
-   npm install -g firebase-tools
-   ```
-   Saat pertama dijalankan, CLI mengunduh JAR emulator Firestore (~60 MB) ke `~/.cache/firebase/emulators`.
-2. Jalankan emulator dari root repo:
-   ```bash
-   firebase emulators:start --only auth,firestore --project demo-wipas
-   ```
-   Auth `:9099`, Firestore `:8080`, UI `http://127.0.0.1:4000`. Awalan `demo-` menjamin emulator tidak pernah menyentuh cloud. Rules dan indeks dibaca dari `firebase.json`.
-3. Isi data demo (terminal lain, root repo):
-   ```bash
-   dart run firebase/seed/seed.dart                      # skenario normal
-   dart run firebase/seed/seed.dart --scenario=degraded  # Model Degraded
-   dart run firebase/seed/seed.dart --scenario=fallback  # Fallback H-2 / Data Incomplete
-   dart run firebase/seed/seed.dart --scenario=empty     # hanya akun + konfigurasi (state kosong)
-   ```
-   Seed menghapus data emulator lama (kecuali `--keep`) dan menolak host selain localhost. Tanggal acuan = hari ini (WIB); pin dengan `SEED_TODAY=2026-10-08`.
-4. Jalankan aplikasi di emulator Android:
-   ```bash
-   flutter run
-   ```
-   Aplikasi menyambung ke `10.0.2.2` (host dari sudut pandang emulator Android). Untuk HP fisik di Wi-Fi yang sama: `flutter run --dart-define=EMULATOR_HOST=<IP-LAN-komputer>` dan pastikan port 8080/9099 tidak diblokir firewall. Tambahkan juga IP tersebut sebagai `<domain>` di `android/app/src/main/res/xml/network_security_config.xml` (Android memblokir HTTP polos selain ke host emulator).
+1. Aplikasi Android terdaftar dengan package `id.wipas.wipas_app`.
+2. File `android/app/google-services.json` untuk aplikasi tersebut, dan `lib/firebase_options.dart` mengarah ke project ID yang sama.
+3. Authentication → Sign-in method → Email/Password dalam keadaan aktif.
+4. Firestore Database telah dibuat dan rules aplikasi sudah dipasang.
+5. Daftarkan SHA-1 dan SHA-256 sertifikat Android yang dipakai untuk menjalankan build (debug untuk `flutter run`, release untuk APK release) di pengaturan aplikasi Android pada Firebase Console. Setelah perubahan konfigurasi Firebase, unduh ulang `google-services.json` bila Firebase Console memintanya.
 
-### Akun demo (dibuat oleh seed)
-| Role | Email | Password |
-|---|---|---|
-| Admin (Shift Lead) | `admin.shift@wipas.example` | `wipas-demo-123` |
-| Manajer | `manajer@wipas.example` | `wipas-demo-123` |
-| Supervisor | `supervisor@wipas.example` | `wipas-demo-123` |
-| Viewer (Tim DI) | `viewer@wipas.example` | `wipas-demo-123` |
+Jangan menaruh service-account key atau kredensial admin di aplikasi Flutter. `google-services.json` adalah konfigurasi aplikasi Android, bukan service-account key.
 
-Panel "Demo prototipe" di Login mengisi akun ini otomatis (build emulator saja).
+## Akun dan data awal
 
-## B. Project Firebase nyata (paket Spark, gratis)
+Untuk setiap akun penguji:
 
-> Langkah ini memakai akun Google dan **tidak dijalankan oleh Claude Code**. Urutan bernomor yang siap diikuti juga ada di `docs/HANDOFF.md`.
+1. Buka **Authentication → Users → Add user** dan buat akun. Catat UID.
+2. Di Firestore, buat `users/<UID>` dengan ID dokumen yang sama persis dengan UID:
+   - `name`: string, misalnya `Nama Admin`
+   - `role`: string: `admin`, `manager`, `supervisor`, atau `viewer`
+3. Buat `warehouses/WH-CKG-01`:
+   - `name`: string, misalnya `Hub Cakung`
+4. Buat `operational_configs/WH-CKG-01`:
+   - `wh_id`: `WH-CKG-01` (string)
+   - `capacity_rider`: `350` (number)
+   - `capacity_driver`: `800` (number)
+   - `capacity_op_inbound`: `500` (number)
+   - `capacity_op_outbound`: `600` (number)
+   - `ratio_rider`: `0.7` (number)
+   - `ratio_driver`: `0.3` (number)
+   - `rounding`: `ceil` (string)
+   - `updated_by`: UID akun admin (string)
+   - `updated_at`: timestamp
 
-1. Buka https://console.firebase.google.com → **Add project** (mis. `wipas-prod`). Google Analytics boleh dimatikan. Paket tetap **Spark**.
-2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
-3. **Build → Firestore Database → Create database** → mode *production*, lokasi `asia-southeast2 (Jakarta)`.
-4. Tambahkan aplikasi Android dengan package `id.wipas.wipas_app`.
-5. Di root repo:
-   ```bash
-   npm install -g firebase-tools        # bila belum
-   dart pub global activate flutterfire_cli
-   firebase login
-   flutterfire configure --project=<project-id> --platforms=android
-   ```
-   Ini menimpa `lib/firebase_options.dart` dan membuat `android/app/google-services.json` (sudah di-`.gitignore`).
-6. Deploy rules & indeks:
-   ```bash
-   firebase deploy --only firestore:rules,firestore:indexes --project <project-id>
-   ```
-7. Buat akun di **Authentication → Users → Add user** (Admin = Shift Lead; akun demo Manajer/Supervisor/Viewer bila perlu). Catat UID tiap akun.
-8. Di **Firestore → Start collection**:
-   - `users/<UID>`: `name` (string), `role` (`admin`/`manager`/`supervisor`/`viewer`) — sesuai kontrak `docs/firestore_schema.md`; email diambil dari Firebase Auth, `job_title` (opsional).
-   - `warehouses/WH-CKG-01`: `name` = `Hub Cakung`.
-   - `operational_configs/WH-CKG-01`: `capacity_rider` 350, `capacity_driver` 800, `capacity_op_inbound` 500, `capacity_op_outbound` 600, `ratio_rider` 0.7, `ratio_driver` 0.3, `rounding` `ceil`, `updated_by` (UID admin), `updated_at` (timestamp).
-9. Jalankan script batch `wipas-research` agar `predictions`, `model_health`, dll. terisi (lihat repo riset; skema di `docs/firestore_schema.md`).
-10. Build aplikasi untuk project nyata:
-    ```bash
-    flutter build apk --release --dart-define=USE_EMULATOR=false
-    ```
+Pastikan Firestore rules mengizinkan pengguna yang telah login membaca dokumen profilnya sendiri dan data sesuai perannya. Jika koleksi prediksi, model, atau notifikasi belum diisi, layar terkait dapat menampilkan state kosong.
+
+## Jalankan dan buat APK
+
+Hubungkan HP, aktifkan USB debugging bila menggunakan USB, lalu dari root repository:
+
+```bash
+flutter pub get
+flutter run
+```
+
+Perintah tersebut memakai Firebase Cloud secara langsung; tidak perlu `--dart-define` untuk memilih backend. HP perlu koneksi internet.
+
+Untuk membuat APK:
+
+```bash
+flutter build apk --release
+```
+
+APK berada di `build/app/outputs/flutter-apk/app-release.apk`. Konfigurasikan signing key rilis sendiri sebelum mendistribusikan APK secara luas.

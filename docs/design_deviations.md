@@ -13,7 +13,7 @@ Desain di `docs/design/png/` adalah acuan. Daftar ini mencatat perbedaan yang **
 | # | Layar | Perbedaan | Alasan |
 |---|---|---|---|
 | 4 | Semua | Ikon Material Icons (filled/outlined bawaan), bukan Material Symbols outlined stroke 2. Ikon Rider memakai `pedal_bike`. | Tanpa unduhan aset di luar manajer paket. |
-| 5 | Login | Panel "Demo prototipe" hanya pada build emulator. | Tidak pantas di produksi (lihat ASSUMPTIONS #21). |
+| 5 | Login | Panel "Demo prototipe" dihapus; Login hanya menerima akun Firebase Cloud. | Aplikasi dijalankan langsung di HP dan tidak memakai Firebase Emulator. |
 | 6 | Notifikasi | Chip filter: Semua, Belum dibaca (n), Deviasi, Model, Data, Batch. Desain hanya memperlihatkan 3½ chip pertama. | Chip sisanya disimpulkan dari tipe notifikasi. |
 | 7 | Export CSV · berhasil | Lembar bagikan Android dibuka otomatis + tombol "Bagikan" pada banner. | Prompt: "berhasil (bagikan)". |
 | 8 | Profil | "WIPAS 1.0.0 (build 1)" | Build number nyata dari `pubspec.yaml`, bukan "build 12". |

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/domain/access_matrix.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/logo.dart';
@@ -57,12 +56,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
-  }
-
-  void _fillDemo(String email) {
-    _email.text = email;
-    _password.text = AppConfig.demoPassword;
-    _submit();
   }
 
   @override
@@ -147,10 +140,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text('Akun dibuat oleh administrator.',
                         textAlign: TextAlign.center, style: WipasText.bodySmall.copyWith(color: WipasColors.textSecondary)),
                     const Spacer(),
-                    if (AppConfig.showDemoLogin) ...[
-                      const SizedBox(height: WipasSpace.xl),
-                      _DemoPanel(onPick: _loading ? null : _fillDemo),
-                    ],
                     const SizedBox(height: WipasSpace.lg),
                   ]),
                 ),
@@ -161,68 +150,4 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
   }
-}
-
-/// Dashed "Demo prototipe · masuk sebagai" panel (emulator builds only).
-class _DemoPanel extends StatelessWidget {
-  const _DemoPanel({required this.onPick});
-  final ValueChanged<String>? onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = AppConfig.demoAccounts.entries.toList();
-    return CustomPaint(
-      painter: _DashedBorder(),
-      child: Padding(
-        padding: const EdgeInsets.all(WipasSpace.md),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Demo prototipe · masuk sebagai',
-              style: WipasText.bodySmall.copyWith(color: WipasColors.textSecondary, fontWeight: FontWeight.w600)),
-          const SizedBox(height: WipasSpace.sm),
-          for (var row = 0; row < entries.length; row += 2)
-            Padding(
-              padding: const EdgeInsets.only(bottom: WipasSpace.sm),
-              child: Row(children: [
-                for (var i = row; i < row + 2 && i < entries.length; i++) ...[
-                  if (i > row) const SizedBox(width: WipasSpace.sm),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onPick == null ? null : () => onPick!(entries[i].value),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: WipasColors.border),
-                        backgroundColor: WipasColors.surface,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                      ),
-                      child: Text(entries[i].key, textAlign: TextAlign.center, style: WipasText.bodySmall.copyWith(fontWeight: FontWeight.w600, color: WipasColors.navy)),
-                    ),
-                  ),
-                ],
-              ]),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _DashedBorder extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = WipasColors.border
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(WipasRadius.card)));
-    for (final m in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < m.length) {
-        canvas.drawPath(m.extractPath(d, d + 6), paint);
-        d += 10;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

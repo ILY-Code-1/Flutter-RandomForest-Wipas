@@ -16,12 +16,12 @@ Tidak ada Cloud Functions; tidak ada push. Selama pengembangan semuanya berjalan
 ## Struktur folder (feature-first)
 ```
 lib/
-  main.dart            init Firebase (placeholder options), emulator, persistence, ProviderScope
+  main.dart            init Firebase Cloud, persistence, ProviderScope
   app.dart             MaterialApp.router, tema, locale id-ID, batas skala teks 130%, cek sesi saat resume
   router.dart          go_router + roleGuard (redirect) + StatefulShellRoute (5 tab)
   firebase_options.dart  PLACEHOLDER demo-wipas (bukan dari flutterfire)
   core/
-    config/   AppConfig (dart-define: USE_EMULATOR, EMULATOR_HOST, SHOW_DEMO_LOGIN)
+    config/   AppConfig (warehouse default, session lifetime, app version)
     theme/    tokens.dart (WipasColors/Text/Space/Radius/Size/Elevation/Motion), theme.dart
     widgets/  komponen Wipas* (app bar, bottom nav, badge, banner, kartu, input, dialog, state)
     format/   Fmt: angka/persen/tanggal id-ID, waktu WIB (UTC+7, tidak bergantung zona perangkat)
@@ -34,7 +34,7 @@ lib/
     riwayat/ (csv_export.dart) notifikasi/ profil/ lainnya/ shell/ common/ dev/ (galeri)
 firebase/   firestore.rules, firestore.indexes.json, seed/ (seed_data.dart, seed.dart), rules-tests/
 test/       unit/, widget/, golden/ (+ goldens/*.png), support/harness.dart
-integration_test/  approve_flow_test.dart (perangkat + emulator)
+integration_test/  firebase_cloud_smoke_test.dart (uji login Cloud di perangkat)
 ```
 
 ## Aliran data

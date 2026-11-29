@@ -4,45 +4,29 @@
 
 Aplikasi **membaca** hasil script dari Cloud Firestore dan hanya **menulis** actual inbound, keputusan manpower, konfigurasi kapasitas (+ riwayat), dan status baca notifikasi. Flutter 3 · Material 3 · Riverpod · go_router · Firebase (Auth, Firestore) · Android 7.0+ (API 24).
 
-## Mulai cepat (Firebase Emulator, tanpa akun Google)
+## Mulai cepat (Firebase Cloud)
+
+Pastikan proyek Firebase sudah dikonfigurasi untuk aplikasi Android dengan package `id.wipas.wipas_app`. Aktifkan Authentication → Email/Password, siapkan Firestore, dan buat akun serta dokumen awal seperti dijelaskan di [docs/setup_firebase.md](docs/setup_firebase.md).
+
 ```bash
 flutter pub get
-npm install -g firebase-tools                                  # sekali
-firebase emulators:start --only auth,firestore --project demo-wipas
-# terminal lain:
-dart run firebase/seed/seed.dart                               # akun demo + data 30 hari
-flutter run                                                     # emulator Android
+flutter run
 ```
-Skenario seed lain: `--scenario=degraded | fallback | empty`. Rincian: [docs/setup_firebase.md](docs/setup_firebase.md).
 
-## Akun demo (emulator)
-Password semua akun: `wipas-demo-123`
-
-| Role | Email | Nama |
-|---|---|---|
-| Admin (Shift Lead) | admin.shift@wipas.example | Admin WIPAS · Shift Lead |
-| Manajer | manajer@wipas.example | Budi Santoso |
-| Supervisor | supervisor@wipas.example | Rina Putri |
-| Viewer (Tim DI) | viewer@wipas.example | Dewi Lestari |
+`flutter run` menggunakan Firebase Cloud secara langsung. Perangkat perlu internet dan akun harus sudah dibuat di Firebase Authentication, dengan dokumen `users/<UID>` yang cocok di Firestore.
 
 ## Pengujian
 ```bash
 flutter analyze
 flutter test                       # unit + widget + golden (360×800)
-cd firebase/rules-tests && npm install && npm run test:emulator   # security rules
-flutter test integration_test      # butuh perangkat + emulator Firebase
 ```
-Lihat [docs/testing.md](docs/testing.md).
+Test Dart menggunakan Firebase palsu di memori dan tidak menghubungi Firebase Cloud. Lihat [docs/testing.md](docs/testing.md).
 
 ## Build APK
 ```bash
-flutter build apk --release                                    # tersambung ke emulator (10.0.2.2)
-flutter build apk --release --dart-define=EMULATOR_HOST=192.168.1.10   # HP fisik → emulator di laptop
-flutter build apk --release --dart-define=USE_EMULATOR=false   # setelah flutterfire configure (Firebase nyata)
+flutter build apk --release
 ```
-Hasil: `build/app/outputs/flutter-apk/app-release.apk`. Build rilis saat ini ditandatangani dengan kunci debug (lihat `docs/HANDOFF.md` untuk kunci rilis).
-
-> `lib/firebase_options.dart` adalah **placeholder** (`demo-wipas`, kunci palsu). Penyambungan ke Firebase nyata: [docs/HANDOFF.md](docs/HANDOFF.md) bagian *Langkah manual untuk saya*.
+Hasil: `build/app/outputs/flutter-apk/app-release.apk`. Untuk distribusi di luar pengujian, siapkan kunci signing rilis sendiri.
 
 ## Dokumentasi
 | Berkas | Isi |
@@ -51,7 +35,7 @@ Hasil: `build/app/outputs/flutter-apk/app-release.apk`. Build rilis saat ini dit
 | [docs/architecture.md](docs/architecture.md) | Struktur folder, aliran data, offline, batas baca |
 | [docs/rbac_matrix.md](docs/rbac_matrix.md) | Akses per peran |
 | [docs/firestore_schema.md](docs/firestore_schema.md) | Kontrak data dengan `wipas-research` |
-| [docs/setup_firebase.md](docs/setup_firebase.md) | Emulator & project Spark |
+| [docs/setup_firebase.md](docs/setup_firebase.md) | Konfigurasi Firebase Cloud dan data awal |
 | [docs/testing.md](docs/testing.md) | Jenis test dan cara menjalankannya |
 | [docs/design_deviations.md](docs/design_deviations.md) · [docs/design_parity.md](docs/design_parity.md) | Selisih & kesesuaian dengan desain |
 | [ASSUMPTIONS.md](ASSUMPTIONS.md) | Asumsi dan keputusan ambigu |
@@ -60,7 +44,7 @@ Hasil: `build/app/outputs/flutter-apk/app-release.apk`. Build rilis saat ini dit
 ```
 lib/core/      tema & token, komponen Wipas*, format id-ID, domain (rumus, RBAC), data (Firestore)
 lib/features/  auth beranda prediksi manpower evaluasi input_actual konfigurasi riwayat notifikasi profil lainnya
-firebase/      firestore.rules, indeks, seed emulator, rules-tests
+firebase/      firestore.rules, indeks, data uji, rules-tests
 test/          unit, widget, golden
 ```
 

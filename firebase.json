@@ -1,12 +1,1 @@
-{
-  "firestore": {
-    "rules": "firebase/firestore.rules",
-    "indexes": "firebase/firestore.indexes.json"
-  },
-  "emulators": {
-    "auth": { "host": "0.0.0.0", "port": 9099 },
-    "firestore": { "host": "0.0.0.0", "port": 8080 },
-    "ui": { "enabled": true, "host": "127.0.0.1", "port": 4000 },
-    "singleProjectMode": true
-  }
-}
+{"firestore":{"rules":"firebase/firestore.rules","indexes":"firebase/firestore.indexes.json"},"emulators":{"auth":{"host":"0.0.0.0","port":9099},"firestore":{"host":"0.0.0.0","port":8080},"ui":{"enabled":true,"host":"127.0.0.1","port":4000},"singleProjectMode":true},"flutter":{"platforms":{"android":{"default":{"projectId":"ilycode2-2-177cc","appId":"1:284227896643:android:ccfff54682a33c7ed31bf6","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"ilycode2-2-177cc","configurations":{"android":"1:284227896643:android:ccfff54682a33c7ed31bf6"}}}}}}
